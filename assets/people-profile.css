@@ -66,9 +66,29 @@
   font-weight:560;line-height:1.5
 }
 .hv-people #researchers .researcher-card > p {color:var(--people-copy);margin:.4rem 0 0}
+.hv-people .advisor-card {
+  display:grid;grid-template-columns:minmax(12rem,.8fr) minmax(0,1.6fr);
+  gap:1.25rem clamp(1.5rem,4vw,3.5rem);padding:1.5rem 0;
+  border-block:1px solid var(--people-rule);color:var(--people-copy)
+}
+.hv-people .advisor-card h3 {
+  color:var(--people-ink);font-size:clamp(1.32rem,1.75vw,1.5rem);
+  font-weight:620;line-height:1.35;margin:0 0 .65rem
+}
+.hv-people .advisor-card p,.hv-people .advisor-expertise dd,.hv-people .alumni-empty {
+  font-size:1rem;line-height:1.65;margin:0;color:var(--people-copy)
+}
+.hv-people .advisor-card .advisor-role,.hv-people .advisor-expertise dt {
+  color:var(--people-accent);font-size:.875rem;font-weight:620;line-height:1.6
+}
+.hv-people .advisor-expertise {margin:1rem 0 0}
+.hv-people .advisor-expertise dt {margin:0 0 .25rem}
+.hv-people .advisor-card .advisor-recognition {margin-top:.75rem}
+.hv-people .alumni-empty {max-width:42rem}
 @media (max-width:780px) {
   .hv-people #researchers .researcher-grid {grid-template-columns:1fr}
   .hv-people #pi .pi-biography {grid-template-columns:1fr;gap:1rem}
+  .hv-people .advisor-card {grid-template-columns:1fr;gap:1rem}
 }
 @media (max-width:600px) {
   .hv-people #pi .cv-entry {grid-template-columns:1fr;gap:.12rem}
