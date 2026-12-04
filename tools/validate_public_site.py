@@ -71,6 +71,7 @@ NAMED_COLLABORATORS = (
     "Joongjin Han",
     "Gibaek Lee",
 )
+ALUMNI_NOTICE = "Career destinations of former P2E researchers will be added here."
 
 
 class PageParser(HTMLParser):
@@ -171,6 +172,65 @@ def canonical_for(page: str) -> str:
     return BASE_URL if page == "index.html" else BASE_URL + page
 
 
+def validate_people_sections(source: str) -> list[str]:
+    """Keep current members, the approved advisor and the empty alumni area distinct."""
+    errors = []
+    root = Document(source).root
+    sections = {name: [e for e in root.elements()
+                       if e.tag == "section" and e.attrs.get("id") == name]
+                for name in ("researchers", "advisors", "alumni")}
+    for name, matches in sections.items():
+        if len(matches) != 1:
+            errors.append(f"people.html: expected one {name} section")
+
+    if len(sections["researchers"]) == 1:
+        members = sections["researchers"][0]
+        if len(by_class(members, "researcher-card")) != 3 or len(by_class(root, "researcher-card")) != 3:
+            errors.append("people.html: expected exactly three researcher cards in the current members section")
+        if by_class(members, "tags") or by_class(members, "interface-line"):
+            errors.append("people.html: researcher tags or mapping blocks remain")
+
+    approved_advisor = False
+    if len(sections["advisors"]) == 1:
+        advisors = sections["advisors"][0]
+        cards = by_class(advisors, "advisor-card")
+        if len(cards) != 1 or len(by_class(root, "advisor-card")) != 1:
+            errors.append("people.html: expected exactly one advisor card in the advisors section")
+        else:
+            card = cards[0]
+            names = [e.text().strip() for e in card.elements() if e.tag == "h3"]
+            roles = [e.text().strip() for e in by_class(card, "advisor-role")]
+            approved_advisor = (card.tag == "article" and names == ["Kyoungrok Kim"]
+                                and roles == ["Process Engineering Advisor"])
+            if not approved_advisor:
+                errors.append("people.html: advisor identity or role is incorrect")
+
+    page_text = " ".join(root.text().split())
+    for name in NAMED_COLLABORATORS:
+        # This one name is allowed only once, as the approved advisor heading.
+        # The other collaborator restrictions retain their existing scope.
+        if (name == "Kyoungrok Kim" and approved_advisor
+                and source.count(name) == 1 and page_text.count(name) == 1):
+            continue
+        if name in source or name in page_text:
+            errors.append(f"people.html: named collaborator outside approved advisor profile: {name}")
+
+    if len(sections["alumni"]) == 1:
+        alumni = sections["alumni"][0]
+        notices = by_class(alumni, "alumni-empty")
+        if (len(notices) != 1 or notices[0].tag != "p"
+                or " ".join(alumni.text().split()) != "Alumni " + ALUMNI_NOTICE
+                or any(e.tag == "article" for e in alumni.elements())
+                or by_class(root, "alumni-card")):
+            errors.append("people.html: alumni must contain only its heading and the empty-state notice")
+
+    page_navs = by_class(root, "page-nav")
+    links = [e.attrs.get("href") for nav in page_navs for e in nav.elements() if e.tag == "a"]
+    if len(page_navs) != 1 or links != ["#pi", "#researchers", "#advisors", "#alumni"]:
+        errors.append("people.html: page navigation must link to PI, current members, advisors and alumni")
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
     parsed: dict[Path, PageParser] = {}
@@ -249,22 +309,7 @@ def main() -> int:
         for path, text in searchable:
             if phrase.lower() in text:
                 errors.append(f"{path.relative_to(ROOT)}: prohibited public/internal phrase: {phrase}")
-    for name in NAMED_COLLABORATORS:
-        if name in (ROOT / "people.html").read_text(encoding="utf-8"):
-            errors.append(f"people.html: named collaborator remains: {name}")
-
-    people = (ROOT / "people.html").read_text(encoding="utf-8")
-    people_dom = Document(people).root
-    sections = [e for e in people_dom.elements()
-                if e.tag == "section" and e.attrs.get("id") == "researchers"]
-    if len(sections) != 1:
-        errors.append("people.html: expected one group members section")
-    else:
-        members = sections[0]
-        if len(by_class(members, "researcher-card")) != 3 or len(by_class(people_dom, "researcher-card")) != 3:
-            errors.append("people.html: expected exactly three researcher cards in the group members section")
-        if by_class(members, "tags") or by_class(members, "interface-line"):
-            errors.append("people.html: researcher tags or mapping blocks remain")
+    errors.extend(validate_people_sections((ROOT / "people.html").read_text(encoding="utf-8")))
 
     publications = (ROOT / "publications.html").read_text(encoding="utf-8")
     if publications.count('class="publication-item"') != 13:
@@ -299,7 +344,7 @@ def main() -> int:
             print(f"- {error}")
         return 1
     print("Validated 7 HTML files, 6 canonical pages, public-only content, links, metadata and assets.")
-    print("Verified 13 publications, 23 IP records and 3 researcher cards without internal detail blocks.")
+    print("Verified 13 publications, 23 IP records, 3 current researchers, 1 advisor and an empty alumni section.")
     return 0
 
 
