@@ -173,7 +173,7 @@ def canonical_for(page: str) -> str:
 
 
 def validate_people_sections(source: str) -> list[str]:
-    """Keep current members, the approved advisor and the empty alumni area distinct."""
+    """Keep current members, the approved advisors and the empty alumni area distinct."""
     errors = []
     root = Document(source).root
     sections = {name: [e for e in root.elements()
@@ -190,27 +190,28 @@ def validate_people_sections(source: str) -> list[str]:
         if by_class(members, "tags") or by_class(members, "interface-line"):
             errors.append("people.html: researcher tags or mapping blocks remain")
 
-    approved_advisor = False
+    approved_names = set()
     if len(sections["advisors"]) == 1:
         advisors = sections["advisors"][0]
+        headings = [e.text().strip() for e in advisors.elements() if e.tag == "h2"]
+        if headings != ["Research & Engineering Advisors"]:
+            errors.append("people.html: incorrect advisors heading")
         cards = by_class(advisors, "advisor-card")
-        if len(cards) != 1 or len(by_class(root, "advisor-card")) != 1:
-            errors.append("people.html: expected exactly one advisor card in the advisors section")
-        else:
-            card = cards[0]
+        expected = (("Kyoungrok Kim", "Kyoungrok Kim"), ("Dowan Kim", "Dowan Kim, Ph.D."))
+        articles = [e for e in advisors.elements() if e.tag == "article"]
+        if len(cards) != len(expected) or cards != articles or cards != by_class(root, "advisor-card"):
+            errors.append("people.html: expected two advisor cards in the advisors section")
+        for card, (name, heading) in zip(cards, expected):
             names = [e.text().strip() for e in card.elements() if e.tag == "h3"]
             roles = [e.text().strip() for e in by_class(card, "advisor-role")]
-            approved_advisor = (card.tag == "article" and names == ["Kyoungrok Kim"]
-                                and roles == ["Process Engineering Advisor"])
-            if not approved_advisor:
+            if names == [heading] and roles == ["Research & Engineering Advisor"]:
+                approved_names.add(name)
+            else:
                 errors.append("people.html: advisor identity or role is incorrect")
 
     page_text = " ".join(root.text().split())
     for name in NAMED_COLLABORATORS:
-        # This one name is allowed only once, as the approved advisor heading.
-        # The other collaborator restrictions retain their existing scope.
-        if (name == "Kyoungrok Kim" and approved_advisor
-                and source.count(name) == 1 and page_text.count(name) == 1):
+        if name in approved_names and source.count(name) == 1 and page_text.count(name) == 1:
             continue
         if name in source or name in page_text:
             errors.append(f"people.html: named collaborator outside approved advisor profile: {name}")
@@ -226,6 +227,10 @@ def validate_people_sections(source: str) -> list[str]:
 
     page_navs = by_class(root, "page-nav")
     links = [e.attrs.get("href") for nav in page_navs for e in nav.elements() if e.tag == "a"]
+    advisor_labels = [e.text().strip() for nav in page_navs for e in nav.elements()
+                      if e.tag == "a" and e.attrs.get("href") == "#advisors"]
+    if advisor_labels != ["Advisors"]:
+        errors.append("people.html: incorrect advisors page navigation label")
     if len(page_navs) != 1 or links != ["#pi", "#researchers", "#advisors", "#alumni"]:
         errors.append("people.html: page navigation must link to PI, current members, advisors and alumni")
     return errors
@@ -344,7 +349,7 @@ def main() -> int:
             print(f"- {error}")
         return 1
     print("Validated 7 HTML files, 6 canonical pages, public-only content, links, metadata and assets.")
-    print("Verified 13 publications, 23 IP records, 3 current researchers, 1 advisor and an empty alumni section.")
+    print("Verified 13 publications, 23 IP records, 3 current researchers, 2 advisors and an empty alumni section.")
     return 0
 
 
