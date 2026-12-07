@@ -46,11 +46,14 @@
   display:block;width:auto;height:auto;background:none;color:var(--people-accent);
   font-size:.92rem;font-weight:600;letter-spacing:.02em;margin:0 0 .4rem
 }
-.hv-people #researchers .researcher-grid {gap:1.5rem clamp(1.25rem,3vw,2.6rem)}
+.hv-people #researchers .researcher-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem clamp(1.25rem,3vw,2.6rem)}
 .hv-people #researchers .researcher-card {padding:1.25rem 0 .5rem;min-width:0}
 .hv-people #researchers .researcher-card h3 {
   font-size:clamp(1.32rem,1.75vw,1.5rem);color:var(--people-ink);
   margin:0 0 .85rem;font-weight:620
+}
+.hv-people #researchers .member-supervision {
+  color:var(--people-copy);font-size:.875rem;font-weight:500;line-height:1.5
 }
 .hv-people .member-facts {margin:0 0 1.15rem;padding:0 0 .9rem;border-bottom:1px solid var(--people-rule)}
 .hv-people .member-facts > div {

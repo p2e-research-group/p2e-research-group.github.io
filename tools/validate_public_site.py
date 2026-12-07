@@ -183,14 +183,38 @@ def validate_people_sections(source: str) -> list[str]:
         if len(matches) != 1:
             errors.append(f"people.html: expected one {name} section")
 
+    approved_names = set()
     if len(sections["researchers"]) == 1:
         members = sections["researchers"][0]
-        if len(by_class(members, "researcher-card")) != 3 or len(by_class(root, "researcher-card")) != 3:
-            errors.append("people.html: expected exactly three researcher cards in the current members section")
+        cards = by_class(members, "researcher-card")
+        expected_names = ("Soo Won Son", "Jisoo Kim", "Chaerim Min", "Seunghyun Cheon")
+        if len(cards) != len(expected_names) or cards != by_class(root, "researcher-card"):
+            errors.append("people.html: expected exactly four researcher cards in the current members section")
+        else:
+            names = []
+            for card in cards:
+                headings = [e for e in card.elements() if e.tag == "h3"]
+                labels = by_class(headings[0], "member-name") if len(headings) == 1 else []
+                names.append(labels[0].text().strip() if len(labels) == 1
+                             else headings[0].text().strip() if len(headings) == 1 else "")
+            if tuple(names) != expected_names or any(card.tag != "article" for card in cards):
+                errors.append("people.html: current member identity or order is incorrect")
+            else:
+                cheon = cards[-1]
+                heading = next(e for e in cheon.elements() if e.tag == "h3")
+                labels = by_class(heading, "member-name")
+                supervision = by_class(heading, "member-supervision")
+                expected_supervision = "(co-supervised by Dr. Kiwoong Kim)"
+                if (len(labels) != 1 or labels[0].tag != "span"
+                        or len(supervision) != 1 or supervision[0].tag != "span"
+                        or supervision[0].text().strip() != expected_supervision
+                        or " ".join(heading.text().split()) != "Seunghyun Cheon " + expected_supervision):
+                    errors.append("people.html: Cheon's name and co-supervision must share the current member heading")
+                else:
+                    approved_names.update(("Seunghyun Cheon", "Kiwoong Kim"))
         if by_class(members, "tags") or by_class(members, "interface-line"):
             errors.append("people.html: researcher tags or mapping blocks remain")
 
-    approved_names = set()
     if len(sections["advisors"]) == 1:
         advisors = sections["advisors"][0]
         headings = [e.text().strip() for e in advisors.elements() if e.tag == "h2"]
@@ -214,7 +238,7 @@ def validate_people_sections(source: str) -> list[str]:
         if name in approved_names and source.count(name) == 1 and page_text.count(name) == 1:
             continue
         if name in source or name in page_text:
-            errors.append(f"people.html: named collaborator outside approved advisor profile: {name}")
+            errors.append(f"people.html: named collaborator outside approved people profile: {name}")
 
     if len(sections["alumni"]) == 1:
         alumni = sections["alumni"][0]
@@ -349,7 +373,7 @@ def main() -> int:
             print(f"- {error}")
         return 1
     print("Validated 7 HTML files, 6 canonical pages, public-only content, links, metadata and assets.")
-    print("Verified 13 publications, 23 IP records, 3 current researchers, 2 advisors and an empty alumni section.")
+    print("Verified 13 publications, 23 IP records, 4 current researchers, 2 advisors and an empty alumni section.")
     return 0
 
 
