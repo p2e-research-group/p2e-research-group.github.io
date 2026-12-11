@@ -161,8 +161,11 @@ def render(source, data):
     grants = sum(x['stage'] == 'granted' for x in data['records'])
     other = sum(x['stage'] in ('published','allowed') for x in data['records'])
     pct = sum(x['stage'] == 'pct_published' for x in data['records'])
+    other_label = ('International publications / allowance'
+                   if any(x['stage'] == 'allowed' for x in data['records'])
+                   else 'International publications')
     metrics = [(sum(s=='granted' for s in domestic_stages.values()),'KR grants'), (sum(s=='published' for s in domestic_stages.values()),'KR publications'),
-               (grants,'International grants'), (other,'International publications / allowance'),
+               (grants,'International grants'), (other,other_label),
                (pct,'PCT publications')]
     metric_html = ''.join(f'<div class="ip-metric"><strong>{n}</strong><span>{english(en)}</span></div>' for n,en in metrics)
     cards = []
@@ -182,7 +185,7 @@ def render(source, data):
     <p>{english('Patents naming Han Sol Jung as an inventor in prior and collaborative research. Korean records are paired with their corresponding international publications.')}</p>
     <div class="publication-bar"><nav class="publication-tabs" aria-label="Publication categories"><a href="publications.html">Paper</a><a href="ip.html" aria-current="page">Patent</a></nav><div class="publication-jumps"><a href="#families">{english('Technology areas')}</a><a href="#registry">{english('Full patent list')}</a></div></div>
     <div class="ip-metrics">{metric_html}</div>
-    <p class="ip-count-note">{english('Each application is counted once per jurisdiction. PCT publications are counted separately from overseas grants.')} {english('International records checked: ')}<time datetime="{data['checked_on']}">{data['checked_on']}</time></p>
+    <p class="ip-count-note">{english('Each application is counted once per jurisdiction. PCT publications are counted separately from overseas grants.')} {english('Latest international-record update: ')}<time datetime="{data['checked_on']}">{data['checked_on']}</time></p>
   </div></section>
   <section class="section alt anchor-target" id="families"><div class="shell">
     <div class="section-head"><div><h2>{english('Patents by technology area')}</h2></div></div>
