@@ -18,10 +18,14 @@ class InternationalRecordsTests(unittest.TestCase):
 
     def test_grants_publications_and_pct_are_counted_separately(self):
         self.assertEqual(len(self.original), 16)
-        self.assertEqual(sum(r['stage'] == 'granted' for r in self.original), 5)
+        self.assertEqual(sum(r['stage'] == 'granted' for r in self.original), 6)
         self.assertEqual(sum(r['stage'] == 'pct_published' for r in self.original), 6)
-        self.assertEqual(sum(r['stage'] in ('published','allowed') for r in self.original), 5)
+        self.assertEqual(sum(r['stage'] in ('published','allowed') for r in self.original), 4)
         self.assertEqual(next(r for r in self.original if r['publication']=='JP7664667B2')['parent'], '8')
+        emulsion_us = [r for r in self.original if r['application'] == '18/699,839']
+        self.assertEqual(len(emulsion_us), 1)
+        self.assertEqual((emulsion_us[0]['parent'], emulsion_us[0]['publication'], emulsion_us[0]['aliases']),
+                         ('8', 'US12826965B2', 'US20250113656A1'))
 
     def test_domestic_record_numbers_order_and_registered_titles_survive(self):
         data = check.extract_patents(self.source)

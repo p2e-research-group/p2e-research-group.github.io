@@ -1,11 +1,11 @@
 # IP portfolio: public evidence and counting rules
 
-International records checked: 2026-10-27. Domestic grant and numbering updated: 2026-11-19 (KR 10-3040665 is now row 12). This inventory links public documents to the existing 23 Korean entries. It is a publication-history inventory, not a freedom-to-operate or current enforceability assessment. No new P2E ownership or commercialization claim is made.
+International inventory checked: 2026-10-27. Latest international-record update: 2026-12-11 (US 18/699,839 only; the other 15 international entries were not re-audited). Domestic grant and numbering updated: 2026-11-19 (KR 10-3040665 is now row 12). This inventory links public documents to the existing 23 Korean entries. It is a publication-history inventory, not a freedom-to-operate or current enforceability assessment. No new P2E ownership or commercialization claim is made.
 
 ## Counts
 
 - Domestic: 23 entries, ordered as 12 granted followed by 11 published. KR 10-3040665 moved from row 19 to row 12; former rows 12–18 became 13–19. Titles, identifiers and grant/publication facts are preserved.
-- International national/regional applications: 10 (5 with verified grant publications, 4 published, 1 carrying the existing allowance notice).
+- International national/regional applications: 10 (6 with verified grant publications, 4 published, 0 allowance-only records).
 - PCT international publications: 6, separate from grants.
 - Total linked international entries: 16 under 8 domestic entries. Aliases, A4 search reports and the A8 correction are not additional patents.
 - Nine international links were added on 2026-10-27 (current row numbers): CN/EP for row 2; US/EP for row 3; JP/EP for row 8; WO for rows 12, 15 and 19.
@@ -26,7 +26,7 @@ International records checked: 2026-10-27. Domestic grant and numbering updated:
 | 5 | JP | 2020-134884 | JP7054544B2 | granted | 2022-04-14 | [Record](https://patents.google.com/patent/JP7054544B2/en) | [Source](https://patentimages.storage.googleapis.com/05/74/7c/bb1a60483f2138/JP7054544B2.pdf) |
 | 7 | JP | 2022-128978 | JP2023047292A | published | 2023-04-05 | [Record](https://patents.google.com/patent/JP2023047292A/en) | [Source](https://patentimages.storage.googleapis.com/e7/7d/04/32959f7fc3fe21/JP2023047292A.pdf) |
 | 8 | JP | 2024-518966 | JP7664667B2 | granted | 2025-04-18 | [Record](https://patents.google.com/patent/JP7664667B2/en) | [Source](https://patentimages.storage.googleapis.com/13/16/e6/bb8e21ef7e2bf6/JP7664667B2.pdf) |
-| 8 | US | 18/699,839 | US20250113656A1 | allowed | 2025-04-03 | [Record](https://patents.google.com/patent/US20250113656A1/en) | [Source](https://patents.google.com/patent/US20250113656A1/en) |
+| 8 | US | 18/699,839 | US12826965B2 | granted | 2026-12-08 | [Record](https://patents.justia.com/patent/12826965) | [Source](https://patents.justia.com/patent/12826965) |
 | 8 | EP | 22887272.7 | EP4425580A1 | published | 2024-09-04 | [Record](https://patents.google.com/patent/EP4425580A1/en) | [Source](https://patents.google.com/patent/EP4425580A1/en) |
 | 8 | WO | PCT/KR2022/008736 | WO2023075066A1 | pct_published | 2023-05-04 | [Record](https://patents.google.com/patent/WO2023075066A1/en) | [Source](https://patents.google.com/patent/WO2023075066A1/en) |
 | 15 | WO | PCT/KR2023/015178 | WO2024117507A1 | pct_published | 2024-06-06 | [Record](https://patents.google.com/patent/WO2024117507A1/en) | [Source](https://patentimages.storage.googleapis.com/2f/01/24/3251f89a57b381/WO2024117507A1.pdf) |
@@ -37,7 +37,7 @@ International records checked: 2026-10-27. Domestic grant and numbering updated:
 
 Grant front pages inspected: US11674720B2, JP7054544B2, CN111602012B, JP7664667B2. The EPO publication server returned the original EP3737895B1 specification, whose front page states 12 August 2026 as publication and mention of grant, application 19738376.3, priority KR20180004266, LG Electronics / Korea University proprietors, and Hansol Jung as inventor.
 
-US18/699,839: US20250113656A1 is verified as a public publication. The 24 July 2026 allowance notice is retained from the existing website, explicitly labeled as such. An official notice of allowance or a later grant publication was not retrieved in this task. This entry is not counted as granted.
+Historical status as of 2026-10-27 — US18/699,839: US20250113656A1 was verified as a public publication. The 24 July 2026 allowance notice was retained from the existing website, explicitly labeled as such. An official notice of allowance or a later grant publication was not retrieved in that task, so this entry was not counted as granted. The verified grant update below supersedes this status.
 
 The Country Status / priority relations for domestic rows 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19 and 22 were inspected. A KR-only index result is not proof that no overseas filing exists.
 
@@ -53,7 +53,7 @@ The official shared-record comparator also reads visible international rows, the
 
 Original EPO PDF SHA-256 (not bundled in the repository): `99ae389b11164bbe069d03dc67b8afc4096671fdbd48c10a49dfea783d3fe8a6`.
 
-## Validation for this change
+## Historical validation (2026-10-27)
 
 - Existing site validators and JavaScript syntax checks: PASS.
 - Official offline suite: 37 tests PASS (28 existing + 9 international-record regressions).
@@ -141,3 +141,34 @@ Original EPO PDF SHA-256 (not bundled in the repository): `99ae389b11164bbe069d0
 - All 23 invention records, 16 international records, source URLs, registration
   dates, statuses, attribution and counts are unchanged by this renumbering.
   Historical sections above retain the row numbers used at the time.
+
+## 2026-12-11: US grant for the emulsion fluid filter
+
+- Domestic row 8 / KR 10-2660816: update the existing US application
+  `18/699,839` from allowance to granted, with `US12826965B2` and grant/publication
+  date `2026-12-08`. This is the same application, not an additional invention.
+- Retain `US20250113656A1` (published 2025-04-03) as a related-publication alias.
+  The historical allowance notice dated 2026-07-24 remains documented above;
+  it is no longer the current stage or an active allowance annotation.
+- Primary evidence: the PI supplied `IP-2024-0053_특허등록증.pdf`. Page 3 states
+  the B2 number, Date of Patent (Dec. 8, 2026), application, prior A1 publication,
+  PCT/KR2022/008736 and WO2023/075066. PDF SHA-256 (not bundled):
+  `8975f2456099061f23b1da9de812fdeee4056d5f231746b4b9db694fcf2293fe`.
+- Registered title: “Emulsion spectrum fluid filter capable of controlling light
+  wavelength absorption and method for manufacturing emulsion thereof”.
+  Inventors: Yong Tae Kang, Min-Soo Song, Jae Won Lee and Han-Sol Jung. The
+  assignee is Korea University Research and Business Foundation. Existing
+  prior/collaborative-invention attribution and the Korean parent are preserved.
+- The [USPTO individual gazette](https://patentsgazette.uspto.gov/week49/OG/html/1553-2/US12826965-20261208.html)
+  and its 2026-12-08 issue corroborate the certificate. The week-based gazette
+  has limited online retention, so the visible public links use the independently
+  checked [Justia grant record](https://patents.justia.com/patent/12826965).
+  The Google Patents B2 page was not retrievable during this check; its A1 page
+  still displayed Pending. No cause of that difference is assumed.
+- Only this US record was rechecked on 2026-12-11. `checked_on` and the visible
+  “Latest international-record update” describe this latest update, not a new
+  audit of all 16 records. The historical inventory check remains 2026-10-27.
+- Regenerate both pages from their existing JSON sources. International grants
+  change from 5 to 6; publications/allowance change from 5 to 4, with no remaining
+  allowance-only entry. PCT publications stay 6 and linked international entries
+  stay 16. All 23 domestic records and their source links are unchanged.
