@@ -51,7 +51,7 @@ class Element:
     tag: str
     attrs: dict[str, str]
     children: list = field(default_factory=list)
-    duplicate_href: bool = False
+    duplicate_attrs: set[str] = field(default_factory=set)
 
     def has_class(self, name: str) -> bool:
         return name in self.attrs.get("class", "").split()
@@ -77,10 +77,11 @@ class Document(HTMLParser):
         self.close()
 
     def handle_starttag(self, tag, attrs):
-        node = Element(tag, {k: v or "" for k, v in attrs})
-        if tag == "a":
-            # Keep duplicate hrefs visible after collapsing attributes into a dict.
-            node.duplicate_href = sum(name == "href" for name, _ in attrs) > 1
+        node = Element(tag, {})
+        for name, value in attrs:
+            if name in node.attrs:
+                node.duplicate_attrs.add(name)
+            node.attrs[name] = value or ""
         self.stack[-1].children.append(node)
         if tag not in VOID:
             self.stack.append(node)
@@ -165,7 +166,7 @@ def domestic_source_url(cell: Element, ids: dict, context: str) -> str:
     if (link.tag != "a" or not link.has_class("ip-domestic-source")
             or key(link.text()) != key(cell.text())):
         raise ExtractionError(f"{context}: domestic source link must wrap the visible identifiers")
-    if link.duplicate_href:
+    if "href" in link.duplicate_attrs:
         raise ExtractionError(f"{context}: duplicate domestic source href")
     url = link.attrs.get("href", "")
     if not url:
@@ -327,17 +328,61 @@ def extract_center(source: str) -> dict[str, str]:
     return result
 
 
+def validate_linked_display(item: Element, fields: dict, english_only: bool) -> None:
+    """Check each shared value after its English or bilingual field labels."""
+    context = f"international record {fields['publication']}"
+    expected = {
+        "Application:": ("출원:", fields["application"]),
+        "Publication:": ("공보 발행:", fields["event_date"]),
+    }
+    if fields["aliases"]:
+        expected["Related publications:"] = ("관련 공개번호:", fields["aliases"].replace("|", ", "))
+
+    date = one((e for e in item.elements() if e.tag == "time"), context + " publication date")
+    if "datetime" in date.duplicate_attrs or date.attrs.get("datetime") != fields["event_date"]:
+        raise ExtractionError(f"{context}: missing, duplicate or conflicting datetime")
+    if normalize(date.text()) != fields["event_date"]:
+        raise ExtractionError(f"{context}: visible publication date conflicts with data-event-date")
+
+    for line in (e for e in item.elements() if e.tag == "small"):
+        if "hidden" in line.attrs or any("hidden" in e.attrs for e in line.elements()):
+            raise ExtractionError(f"{context}: hidden display field")
+        en = one(by_class(line, "lang-en"), context + " field label")
+        label = normalize(en.text())
+        if label not in expected:
+            raise ExtractionError(f"{context}: unexpected or duplicate field {label!r}")
+        ko_label, value = expected.pop(label)
+        ko = None
+        if not english_only:
+            ko = one(by_class(line, "lang-ko"), context + " " + label)
+            if normalize(ko.text()) != ko_label:
+                raise ExtractionError(f"{context}: inconsistent bilingual labels for {label}")
+        shown = "".join(
+            child.text() if isinstance(child, Element) else child
+            for child in line.children if child is not en and child is not ko
+        )
+        if key(shown) != key(value):
+            raise ExtractionError(f"{context} {label} expected {value!r}, got {normalize(shown)!r}")
+        if label == "Publication:" and not any(e is date for e in line.elements()):
+            raise ExtractionError(f"{context}: time outside publication date field")
+    if expected:
+        raise ExtractionError(f"{context}: missing display fields {list(expected)}")
+
+
 def extract_linked_patents(source: str) -> list[dict]:
     """Read visible international records, retaining the domestic parent relation."""
     root = Document(source).root
+    english_only = english_page(root)
     records, applications, publications = [], set(), set()
     parent_rows = {normalize(one(by_class(row, 'no'), 'domestic parent').text()): row
                    for row in root.elements() if row.tag == 'tr' and by_class(row, 'no')}
     for item in by_class(root, 'ip-linked-record'):
         fields = {}
         for name in ('parent', 'jurisdiction', 'application', 'publication', 'aliases', 'stage', 'event-date'):
+            if 'data-' + name in item.duplicate_attrs:
+                raise ExtractionError(f'international record: duplicate data-{name}')
             value = item.attrs.get('data-' + name)
-            if value is None or (not value and name != 'aliases'):
+            if value is None or (not value.strip() and name != 'aliases'):
                 raise ExtractionError(f'international record: missing {name}')
             fields[name.replace('-', '_')] = normalize(value)
         parent = parent_rows.get(fields['parent'])
@@ -360,11 +405,12 @@ def extract_linked_patents(source: str) -> list[dict]:
         publication = one(by_class(item,'ip-publication'),'international publication link')
         if normalize(publication.text()) != fields['publication']:
             raise ExtractionError('visible international identifier conflicts with data')
+        validate_linked_display(item, fields, english_only)
         stage = one(by_class(item,'ip-stage'),'international stage')
         expected = {'granted':('등록공보','Granted'),'published':('공개','Published'),
                     'allowed':('등록결정 안내','Allowance notice'),'pct_published':('PCT 국제공개','PCT publication')}
         labels = dict(zip(('ko','en'), expected[fields['stage']]))
-        for lang in (('en',) if english_page(root) else ('ko', 'en')):
+        for lang in (('en',) if english_only else ('ko', 'en')):
             value = labels[lang]
             actual = normalize(one(by_class(stage,'lang-'+lang),'international bilingual stage').text())
             if actual != value:
