@@ -71,7 +71,6 @@ NAMED_COLLABORATORS = (
     "Joongjin Han",
     "Gibaek Lee",
 )
-ALUMNI_NOTICE = "Career destinations of former P2E researchers will be added here."
 
 
 class PageParser(HTMLParser):
@@ -173,7 +172,7 @@ def canonical_for(page: str) -> str:
 
 
 def validate_people_sections(source: str) -> list[str]:
-    """Keep current members, the approved advisors and the empty alumni area distinct."""
+    """Keep current members, the approved advisors and alumni distinct."""
     errors = []
     root = Document(source).root
     sections = {name: [e for e in root.elements()
@@ -187,31 +186,12 @@ def validate_people_sections(source: str) -> list[str]:
     if len(sections["researchers"]) == 1:
         members = sections["researchers"][0]
         cards = by_class(members, "researcher-card")
-        expected_names = ("Soo Won Son", "Jisoo Kim", "Chaerim Min", "Seunghyun Cheon")
-        if len(cards) != len(expected_names) or cards != by_class(root, "researcher-card"):
-            errors.append("people.html: expected exactly four researcher cards in the current members section")
-        else:
-            names = []
-            for card in cards:
-                headings = [e for e in card.elements() if e.tag == "h3"]
-                labels = by_class(headings[0], "member-name") if len(headings) == 1 else []
-                names.append(labels[0].text().strip() if len(labels) == 1
-                             else headings[0].text().strip() if len(headings) == 1 else "")
-            if tuple(names) != expected_names or any(card.tag != "article" for card in cards):
-                errors.append("people.html: current member identity or order is incorrect")
-            else:
-                cheon = cards[-1]
-                heading = next(e for e in cheon.elements() if e.tag == "h3")
-                labels = by_class(heading, "member-name")
-                supervision = by_class(heading, "member-supervision")
-                expected_supervision = "(co-supervised by Dr. Kiwoong Kim)"
-                if (len(labels) != 1 or labels[0].tag != "span"
-                        or len(supervision) != 1 or supervision[0].tag != "span"
-                        or supervision[0].text().strip() != expected_supervision
-                        or " ".join(heading.text().split()) != "Seunghyun Cheon " + expected_supervision):
-                    errors.append("people.html: Cheon's name and co-supervision must share the current member heading")
-                else:
-                    approved_names.update(("Seunghyun Cheon", "Kiwoong Kim"))
+        articles = [e for e in members.elements() if e.tag == "article"]
+        if len(cards) != 2 or cards != articles or cards != by_class(root, "researcher-card"):
+            errors.append("people.html: expected exactly two researcher cards in the current members section")
+        names = [[e.text().strip() for e in card.elements() if e.tag == "h3"] for card in cards]
+        if names != [["Soo Won Son"], ["Jisoo Kim"]]:
+            errors.append("people.html: current member identity or order is incorrect")
         if by_class(members, "tags") or by_class(members, "interface-line"):
             errors.append("people.html: researcher tags or mapping blocks remain")
 
@@ -233,21 +213,49 @@ def validate_people_sections(source: str) -> list[str]:
             else:
                 errors.append("people.html: advisor identity or role is incorrect")
 
+    if len(sections["alumni"]) == 1:
+        alumni = sections["alumni"][0]
+        cards = by_class(alumni, "alumni-card")
+        articles = [e for e in alumni.elements() if e.tag == "article"]
+        titles = [e.text().strip() for e in alumni.elements() if e.tag == "h2"]
+        if (titles != ["Alumni"] or len(cards) != 2 or cards != articles
+                or cards != by_class(root, "alumni-card") or by_class(root, "alumni-empty")):
+            errors.append("people.html: expected two alumni cards in the alumni section")
+        else:
+            cheon, chaerim = cards
+            headings = [e for e in cheon.elements() if e.tag == "h3"]
+            labels = by_class(headings[0], "member-name") if len(headings) == 1 else []
+            supervision = by_class(headings[0], "member-supervision") if len(headings) == 1 else []
+            expected_supervision = "(co-supervised by Dr. Kiwoong Kim)"
+            if (len(labels) != 1 or labels[0].tag != "span" or labels[0].text().strip() != "Seunghyun Cheon"
+                    or len(supervision) != 1 or supervision[0].tag != "span"
+                    or supervision[0].text().strip() != expected_supervision
+                    or " ".join(headings[0].text().split()) != "Seunghyun Cheon " + expected_supervision):
+                errors.append("people.html: Cheon's name and co-supervision must share the alumni heading")
+            else:
+                approved_names.update(("Seunghyun Cheon", "Kiwoong Kim"))
+            if [e.text().strip() for e in chaerim.elements() if e.tag == "h3"] != ["Chaerim Min"]:
+                errors.append("people.html: incorrect alumni identity or order")
+            destinations = ("Research Institute of Industrial Science & Technology (RIST), from Jan 2027",
+                            "Hanwha Ocean, from Jan 2027")
+            for card, destination in zip(cards, destinations):
+                lines = [" ".join(e.text().split()) for e in by_class(card, "alumni-next")]
+                if lines != ["Next affiliation: " + destination]:
+                    errors.append("people.html: incorrect alumni affiliation")
+            if by_class(alumni, "member-facts") or any(e.tag in ("dt", "dd", "time") for e in alumni.elements()):
+                errors.append("people.html: omit current member facts from alumni")
+            if "– present" in " ".join(alumni.text().split()):
+                errors.append("people.html: a former member is still marked present")
+
     page_text = " ".join(root.text().split())
+    for name in ("Soo Won Son", "Jisoo Kim", "Chaerim Min"):
+        if page_text.count(name) != 1:
+            errors.append(f"people.html: expected exactly one profile for {name}")
     for name in NAMED_COLLABORATORS:
         if name in approved_names and source.count(name) == 1 and page_text.count(name) == 1:
             continue
         if name in source or name in page_text:
             errors.append(f"people.html: named collaborator outside approved people profile: {name}")
-
-    if len(sections["alumni"]) == 1:
-        alumni = sections["alumni"][0]
-        notices = by_class(alumni, "alumni-empty")
-        if (len(notices) != 1 or notices[0].tag != "p"
-                or " ".join(alumni.text().split()) != "Alumni " + ALUMNI_NOTICE
-                or any(e.tag == "article" for e in alumni.elements())
-                or by_class(root, "alumni-card")):
-            errors.append("people.html: alumni must contain only its heading and the empty-state notice")
 
     page_navs = by_class(root, "page-nav")
     links = [e.attrs.get("href") for nav in page_navs for e in nav.elements() if e.tag == "a"]
@@ -373,7 +381,7 @@ def main() -> int:
             print(f"- {error}")
         return 1
     print("Validated 7 HTML files, 6 canonical pages, public-only content, links, metadata and assets.")
-    print("Verified 13 publications, 23 IP records, 4 current researchers, 2 advisors and an empty alumni section.")
+    print("Verified 13 publications, 23 IP records, 2 current researchers, 2 advisors and 2 alumni.")
     return 0
 
 

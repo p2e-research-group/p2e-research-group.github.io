@@ -46,14 +46,14 @@
   display:block;width:auto;height:auto;background:none;color:var(--people-accent);
   font-size:.92rem;font-weight:600;letter-spacing:.02em;margin:0 0 .4rem
 }
-.hv-people #researchers .researcher-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem clamp(1.25rem,3vw,2.6rem)}
-.hv-people #researchers .researcher-card {padding:1.25rem 0 .5rem;min-width:0}
-.hv-people #researchers .researcher-card h3 {
+.hv-people :is(.researcher-grid,.alumni-grid) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem clamp(1.25rem,3vw,2.6rem)}
+.hv-people :is(#researchers .researcher-card,#alumni .alumni-card) {padding:1.25rem 0 .5rem;min-width:0}
+.hv-people :is(#researchers .researcher-card,#alumni .alumni-card) h3 {
   font-size:clamp(1.32rem,1.75vw,1.5rem);color:var(--people-ink);
   margin:0 0 .85rem;font-weight:620
 }
-.hv-people #researchers .member-supervision {
-  color:var(--people-copy);font-size:.875rem;font-weight:500;line-height:1.5
+.hv-people #alumni .member-supervision {
+  display:inline-block;color:var(--people-copy);font-size:.875rem;font-weight:500;line-height:1.5
 }
 .hv-people .member-facts {margin:0 0 1.15rem;padding:0 0 .9rem;border-bottom:1px solid var(--people-rule)}
 .hv-people .member-facts > div {
@@ -64,11 +64,11 @@
   color:var(--people-accent);font-size:.875rem;font-weight:620;line-height:1.5
 }
 .hv-people .member-facts dd {margin:0;color:var(--people-ink);font-size:1rem;line-height:1.55}
-.hv-people #researchers .researcher-card > strong {
+.hv-people :is(#researchers .researcher-card,#alumni .alumni-card) > strong {
   display:block;color:var(--people-accent);font-size:1.05rem;
   font-weight:560;line-height:1.5
 }
-.hv-people #researchers .researcher-card > p {color:var(--people-copy);margin:.4rem 0 0}
+.hv-people :is(#researchers .researcher-card,#alumni .alumni-card) > p {color:var(--people-copy);margin:.4rem 0 0}
 .hv-people .advisor-card {
   display:grid;grid-template-columns:minmax(12rem,.8fr) minmax(0,1.6fr);
   gap:1.25rem clamp(1.5rem,4vw,3.5rem);padding:1.5rem 0;
@@ -78,7 +78,7 @@
   color:var(--people-ink);font-size:clamp(1.32rem,1.75vw,1.5rem);
   font-weight:620;line-height:1.35;margin:0 0 .65rem
 }
-.hv-people .advisor-card p,.hv-people .advisor-expertise dd,.hv-people .alumni-empty {
+.hv-people .advisor-card p,.hv-people .advisor-expertise dd {
   font-size:1rem;line-height:1.65;margin:0;color:var(--people-copy)
 }
 .hv-people .advisor-card .advisor-role,.hv-people .advisor-expertise dt {
@@ -87,9 +87,18 @@
 .hv-people .advisor-expertise {margin:1rem 0 0}
 .hv-people .advisor-expertise dt {margin:0 0 .25rem}
 .hv-people .advisor-card .advisor-recognition {margin-top:.75rem}
-.hv-people .alumni-empty {max-width:42rem}
+.hv-people #alumni .alumni-card {
+  border-top:2px solid var(--sub-accent)
+}
+.hv-people #alumni .alumni-card h3 {line-height:1.4;letter-spacing:-.024em}
+.hv-people #alumni .alumni-card > p {line-height:1.75}
+.hv-people #alumni .alumni-card .alumni-next {margin-top:1rem;color:var(--people-ink)}
+.hv-people #alumni .alumni-next b {color:var(--people-accent);font-weight:620}
+@media (min-width:781px) {
+  .hv-people #alumni .alumni-card {display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
+}
 @media (max-width:780px) {
-  .hv-people #researchers .researcher-grid {grid-template-columns:1fr}
+  .hv-people :is(.researcher-grid,.alumni-grid) {grid-template-columns:1fr}
   .hv-people #pi .pi-biography {grid-template-columns:1fr;gap:1rem}
   .hv-people .advisor-card {grid-template-columns:1fr;gap:1rem}
 }
